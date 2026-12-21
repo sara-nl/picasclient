@@ -64,6 +64,10 @@
 
 # %% [markdown]
 ### Create the virtual environment and activate it
+
+# %%
+%cd ..
+
 # %%
 %%bash
 cd ~/picas_tutorial
@@ -98,7 +102,7 @@ python3 -m poetry install
 
 # %% [markdown]
 ### Next tutorials
-# The upcoming tutorials are based on the picasclient [README](https://github.com/sara-nl/picasclient/blob/mher/spd-512/course-material/README.md).
+# The upcoming tutorials are based on the picasclient [README](https://github.com/sara-nl/picasclient/blob/master/README.md).
 #
 # The notebooks contain more details and explanations that can be be executed interactively.
 
@@ -155,6 +159,12 @@ python3 -m poetry install
 # %%
 ! ssh -L 127.0.0.1:8888:127.0.0.1:8888 my_user@spider.surf.nl -N
 
+# %%
+# (if needed - use -4 to force using ipv4)
+! ssh -4 -L 127.0.0.1:8888:127.0.0.1:8888 my_user@spider.surf.nl -N
+
+# %%
+# if needed - most likey yes, pick a random port on your local machine
 # %% [markdown]
 # open your browser and go to the url: http://localhost:8888
 
@@ -166,9 +176,27 @@ python3 -m poetry install
 %%bash
 random_unused_port ()
 {
-    ( netstat --listening --all --tcp --numeric | sed '1,2d; s/[^[:space:]]*[[:space:]]*[^[:space:]]*[[:space:]]*[^[:space:]]*[[:space:]]*[^[:space:]]*:\([0-9]*\)[[:space:]]*.*/\1/g' | sort -n | uniq;
-    seq 1 1000;
-    seq 1 65535 ) | sort -n | uniq -u | shuf -n 1
+    ( netstat --listening --all --tcp --numeric |
+      sed '1,2d; s/.*:\([0-9]*\).*/\1/' |
+      sort -n | uniq;
+      seq 1 1000;
+      seq 1 65535
+    ) | sort -n | uniq -u | shuf -n 1
 }
 
 random_unused_port
+
+
+# %% [markdown]
+# use ipv4 and a random port
+
+# %%
+%%bash
+NOTEBOOK_PORT=$(random_unused_port)
+echo "using port $NOTEBOOK_PORT"
+jupyter lab --no-browser --ip="127.0.0.1" --port=$NOTEBOOK_PORT
+
+# %%
+# on your local machine connect using
+NOTEBOOK_PORT="replace_with_value_from_above"
+ssh -4 -L 127.0.0.1:${NOTEBOOK_PORT}:127.0.0.1:${NOTEBOOK_PORT} my_user@spider.surf.nl -N

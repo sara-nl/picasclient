@@ -7,14 +7,26 @@ Python client using [CouchDB](https://docs.couchdb.org/en/stable/index.html) as 
 
 
 # Installation
-
-
-## Development & Testing
-
-To install the PiCaS source code for development, first clone this repository and then use [Poetry](https://python-poetry.org/docs/) to install. Poetry is a tool for dependency managing and packaging in Python. If you don't have Poetry, install it first with `pipx install poetry`.
+To be able to do the examples below, you first need to clone this repository:
 ```
 git clone https://github.com/sara-nl/picasclient.git
 cd picasclient
+```
+
+We recommend working in a virtual environment. You can create one with:
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+```
+
+<details closed>
+<summary>Install from source for development & testing</summary>
+<br>
+
+### Use Poetry or Pip
+If you are a developer, we recommend using [Poetry](https://python-poetry.org/docs/) to install, build, and distribute the package. Poetry is a tool for dependency managing and packaging in Python. If you don't have Poetry, install it first with `pipx install poetry`.
+```
 poetry install --with test
 ```
 Note that Poetry will create a virtual environment if it is not running within an activated virtual environment already. In that case, you will need to run `poetry run` before your commands to execute them within the Poetry virtual environment.
@@ -22,50 +34,55 @@ Note that Poetry will create a virtual environment if it is not running within a
 If you prefer not to use Poetry, then you can install PiCaS with:
 ```
 pip install -U .
-pip install flake8 pytest
 ```
 
-To test, run:
+If you want to perform tests or linting, run:
 ```
+pip install flake8 pytest
 flake8 picas tests
 pytest tests
 ```
 
-### Development helper makefile
+### [optional] Development helper makefile 
 
-Local development is possible by spinning up a couchdb server in a docker container. This
-functionality is provided in the `Makefile`.
-
+The  `Makefile` provides commands to help set up the development environment, install/build packages, and start a couchdb server (in case you don't have access to an existing one).
 ```
 make help
 ```
 will show the available commands.
 
-#### Examples and tutorials development
+### [optional] Examples and tutorials development 
 
-Some of the examples and tutorials are developed in simple ``.py`` files with cells. These
-can be rendered into .ipynb files with:
+Some of the examples and tutorials are developed in simple `.py` files with cells. These
+can be rendered into `.ipynb` files with:
 ```
 make tutorial
 ```
 
-#### [Advanced] Local couchdb server
+### [optional] Local couchdb server 
+Local development is possible by spinning up a couchdb server in a docker container. This
+functionality is provided in the `Makefile` by running:
 
-Optionally for local development a couchdb server can be started by running:
 ```
 make docker-compose-up
 ```
 This will start a couchdb server on port 5984 with username `admin` and a default password
 specified in the `docker-compose.yml` file. You can change the password by editing the
-values of ``COUCHDB_USER`` and ``COUCHDB_PASSWORD`` in that file.
+values of `COUCHDB_USER` and `COUCHDB_PASSWORD` in that file.
 
-## Installing package
+</details>
 
+
+<details closed>
+<summary>Install package from PyPi</summary>
+<br>
 Alternatively, the latest release of PiCaS can be installed as a package from PyPI with:
+
 ```
 pip install picas
 ```
 You can then write your custom Python program to use PiCaS as a library based on the examples below.
+</details>
 
 
 # Examples
@@ -95,10 +112,18 @@ If you have a Grid or Spider project at SURF, you can request access through the
 <summary>Connect to the PiCaS server</summary>
 <br>
 
-To connect to the PiCaS server, create a file `examples/picasconfig.py` with the information needed
-to log in to your PiCaS account and the database you want to use for storing the work tokens. A
-template can be found in `examples/picasconfig_example.py`. Specifically, the information needed are:
+### Create config file
+To be able to connect to the PiCaS database (DB), you need a configuration file ` ~/.config/picas/conf.yml` with your credentials. The config file is created with:
+```
+cd examples
+python create_config.py
+```
+You will be asked to enter your account details. The password is stored encrypted.
 
+Note that, although not recommended, it is also possible to store the credentials as plain text.
+In that case, overwrite the file `examples/picasconfig.py` with the information needed
+to log into your PiCaS account and the database you want to use for storing the work tokens.
+Specifically, the information needed are:
 ```
 PICAS_HOST_URL="https://picas.surfsara.nl:6984"
 PICAS_DATABASE=""
@@ -119,7 +144,6 @@ tool used for querying and reporting on CouchDB documents. For example, you can 
 filter on new, running, finished, and failed job tokens. Some pre-defined views can be created with:
 
 ```
-cd examples
 python create_views.py
 ```
 This will create the following views:
@@ -309,6 +333,7 @@ generate tokens in the database.
 Next, the binary for the fractal calculation needs to be built:
 
 ```
+mkdir bin
 cc src/fractals.c -o bin/fractals -lm
 ```
 
