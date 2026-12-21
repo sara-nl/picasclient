@@ -553,3 +553,17 @@ Below is an overview of the layers in PiCaS and how they relate to the code in t
 * Finally, a job is run with `local_example.py` in the same way when tokens are processed locally.
 
 ![picas layers](./docs/picas-layers.png)
+
+
+# Release a new version (maintainers only!)
+Before releasing a new version, update the version number in `pyproject.toml`, commit this in the main branch, create a git tag, and push it to the repo:
+```
+git tag vX.X.X
+git push origin --tags
+```
+Release this version on GitHub (manually) and publish the package to PyPI. The latter is done automatically via a [Github workflow](https://github.com/sara-nl/picasclient/blob/master/.github/workflows/release.yml) when pushing a tag to the repo. Alternatively, publishing can also be done manually with `Poetry`:
+```
+poetry build
+poetry publish
+```
+but this requires you to have a [PyPI API token](https://packaging.python.org/en/latest/specifications/pypirc/#using-a-pypi-token). 
